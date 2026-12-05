@@ -10,7 +10,6 @@ public sealed class ShorelessGame : MonoBehaviour
     public Transform reality;
     public Transform illusion;
     public float[] stageEntries;
-    public float[] fallLimits;
     public ShorelessWater shoreWater;
     public ShorelessWater towerWater;
     [SerializeField] ParticleSystem deathBurst;
@@ -107,7 +106,7 @@ public sealed class ShorelessGame : MonoBehaviour
 
         float feet = player.FeetY - RealmHeight;
         int waterSurface = InIllusion ? 1 : 0;
-        if (!Finished && !respawning && (feet < fallLimits[Stage] || player.FeetY <= towerWater.SurfaceY(waterSurface)))
+        if (!Finished && !respawning && player.FeetY <= towerWater.SurfaceY(waterSurface))
             Respawn();
 
         if (!respawning && player.Grounded && Stage + 1 < stageEntries.Length && feet >= stageEntries[Stage + 1])

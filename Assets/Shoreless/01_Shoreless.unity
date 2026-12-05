@@ -71414,11 +71414,6 @@ MonoBehaviour:
   - 49.9
   - 111.9
   - 158.9
-  fallLimits:
-  - -6
-  - 49.32
-  - 110.82
-  - 156.82
   shoreWater: {fileID: 1573350813}
   towerWater: {fileID: 433040411}
   deathBurst: {fileID: 4790141831833030960, guid: 29f982590ad65204d93752873717daf6, type: 3}
