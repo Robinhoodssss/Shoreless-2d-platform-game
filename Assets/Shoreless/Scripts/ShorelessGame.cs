@@ -25,6 +25,8 @@ public sealed class ShorelessGame : MonoBehaviour
     const float ShakeDuration = .15f;
     const float RespawnDelay = 1f;
     const float FloodWaterGap = 5f;
+    const int EntranceDialogue = 4;
+    const int FloodDialogue = 5;
 
     public bool InTower { get; private set; }
     public bool InIllusion { get; private set; }
@@ -39,10 +41,12 @@ public sealed class ShorelessGame : MonoBehaviour
     ShorelessWaterLever[] levers;
     ShorelessWaterLever nearbyLever;
     Texture2D dialogueFrames;
+    Texture2D checkpointDialogueFrames;
     float leverDialogueStart;
     float dialogueStart;
     float dialogueEnd;
     int dialogueColumn;
+    bool entranceDialogueShown;
     int checkpointDeaths;
     Rigidbody2D playerBody;
     SpriteRenderer playerArt;
@@ -55,6 +59,7 @@ public sealed class ShorelessGame : MonoBehaviour
     {
         levers = FindObjectsOfType<ShorelessWaterLever>();
         dialogueFrames = Resources.Load<Texture2D>("ShorelessDialogue");
+        checkpointDialogueFrames = Resources.Load<Texture2D>("ShorelessCheckpointDialogue");
         ShowDialogue(0, 2f);
         playerBody = player.GetComponent<Rigidbody2D>();
         playerArt = player.GetComponentInChildren<SpriteRenderer>();
@@ -97,14 +102,19 @@ public sealed class ShorelessGame : MonoBehaviour
 
     void OnGUI()
     {
-        if (Event.current.type != EventType.Repaint || !dialogueFrames || respawning || Finished) return;
+        if (Event.current.type != EventType.Repaint || respawning || Finished) return;
 
-        bool showLever = nearbyLever && nearbyLever.CanPull;
-        if (!showLever && Time.time >= dialogueEnd) return;
+        float now = Time.time;
+        bool showCheckpoint = dialogueColumn >= EntranceDialogue && now < dialogueEnd;
+        bool showLever = !showCheckpoint && nearbyLever && nearbyLever.CanPull;
+        if (!showLever && now >= dialogueEnd) return;
+
+        Texture2D frames = showCheckpoint ? checkpointDialogueFrames : dialogueFrames;
+        if (!frames) return;
 
         int column = showLever ? 1 : dialogueColumn;
         float start = showLever ? leverDialogueStart : dialogueStart;
-        int frame = Mathf.Clamp(Mathf.FloorToInt((Time.time - start) * 30f + .0001f), 0, 15);
+        int frame = Mathf.Clamp(Mathf.FloorToInt((now - start) * 30f + .0001f), 0, 15);
 
         Vector3 anchor = view.WorldToScreenPoint(new Vector3(player.transform.position.x, player.FeetY + 1.8f));
         float scale = Screen.height / 1080f;
@@ -112,8 +122,10 @@ public sealed class ShorelessGame : MonoBehaviour
         float x = Mathf.Clamp(anchor.x, halfInkWidth + 4f, Screen.width - halfInkWidth - 4f);
         float top = Mathf.Clamp(Screen.height - anchor.y - 100f * scale, 4f, Screen.height - 112f * scale);
         Rect box = new Rect(x - 180f * scale, top, 360f * scale, 112f * scale);
-        Rect uv = new Rect(column / 4f, (15 - frame) / 16f, 1f / 4f, 1f / 16f);
-        GUI.DrawTextureWithTexCoords(box, dialogueFrames, uv);
+        float columnWidth = showCheckpoint ? .5f : .25f;
+        int atlasColumn = showCheckpoint ? column - EntranceDialogue : column;
+        Rect uv = new Rect(atlasColumn * columnWidth, (15 - frame) / 16f, columnWidth, 1f / 16f);
+        GUI.DrawTextureWithTexCoords(box, frames, uv);
     }
 
     public bool TrySwitchRealm()
@@ -208,6 +220,7 @@ public sealed class ShorelessGame : MonoBehaviour
                 if (towerWater.Flooding) break;
                 Stage = Mathf.Max(Stage, 1);
                 SaveCheckpoint(point, true, false, startFlood: true);
+                ShowDialogue(FloodDialogue, 2f);
                 break;
 
             case ShorelessTrigger.Action.FasterFlood:
@@ -222,7 +235,13 @@ public sealed class ShorelessGame : MonoBehaviour
                 break;
 
             case ShorelessTrigger.Action.Checkpoint:
+            case ShorelessTrigger.Action.EntranceCheckpoint:
                 SaveCheckpoint(point, towerWater.Flooding, startedFastFlood);
+                if (action == ShorelessTrigger.Action.EntranceCheckpoint && !entranceDialogueShown)
+                {
+                    entranceDialogueShown = true;
+                    ShowDialogue(EntranceDialogue, 3f);
+                }
                 break;
 
             case ShorelessTrigger.Action.Finish:
