@@ -27,8 +27,8 @@ public sealed class ShorelessWaterLever : MonoBehaviour
         }
     }
 
-    public bool CanPull => !game.Finished && !water.Frozen
-        && Vector2.Distance(game.player.transform.position, transform.position) <= Reach;
+    public bool InReach => Vector2.Distance(game.player.transform.position, transform.position) <= Reach;
+    public bool CanPull => !game.Finished && !water.Frozen && InReach;
 
     public bool TryPull()
     {

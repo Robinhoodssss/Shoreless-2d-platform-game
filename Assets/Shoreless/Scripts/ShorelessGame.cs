@@ -37,6 +37,13 @@ public sealed class ShorelessGame : MonoBehaviour
     bool checkpointFast;
     bool startedFastFlood;
     ShorelessWaterLever[] levers;
+    ShorelessWaterLever nearbyLever;
+    Texture2D dialogueFrames;
+    float leverDialogueStart;
+    float dialogueStart;
+    float dialogueEnd;
+    int dialogueColumn;
+    int checkpointDeaths;
     Rigidbody2D playerBody;
     SpriteRenderer playerArt;
     bool respawning;
@@ -47,6 +54,8 @@ public sealed class ShorelessGame : MonoBehaviour
     void Start()
     {
         levers = FindObjectsOfType<ShorelessWaterLever>();
+        dialogueFrames = Resources.Load<Texture2D>("ShorelessDialogue");
+        ShowDialogue(0, 2f);
         playerBody = player.GetComponent<Rigidbody2D>();
         playerArt = player.GetComponentInChildren<SpriteRenderer>();
         checkpoint = shoreStart.position;
@@ -62,15 +71,49 @@ public sealed class ShorelessGame : MonoBehaviour
         float bestDistance = float.PositiveInfinity;
         foreach (var lever in levers)
         {
-            if (lever.water != (InTower ? towerWater : shoreWater) || !lever.CanPull) continue;
+            if (lever.water != (InTower ? towerWater : shoreWater) || !lever.InReach) continue;
             float distance = (lever.transform.position - player.transform.position).sqrMagnitude;
             if (distance >= bestDistance) continue;
             closest = lever;
             bestDistance = distance;
         }
 
+        if (nearbyLever != closest)
+        {
+            nearbyLever = closest;
+            leverDialogueStart = Time.time;
+        }
+
         if (closest && Input.GetKeyDown(KeyCode.E))
             closest.TryPull();
+    }
+
+    void ShowDialogue(int column, float readSeconds)
+    {
+        dialogueColumn = column;
+        dialogueStart = Time.time;
+        dialogueEnd = dialogueStart + .5f + readSeconds;
+    }
+
+    void OnGUI()
+    {
+        if (Event.current.type != EventType.Repaint || !dialogueFrames || respawning || Finished) return;
+
+        bool showLever = nearbyLever && nearbyLever.CanPull;
+        if (!showLever && Time.time >= dialogueEnd) return;
+
+        int column = showLever ? 1 : dialogueColumn;
+        float start = showLever ? leverDialogueStart : dialogueStart;
+        int frame = Mathf.Clamp(Mathf.FloorToInt((Time.time - start) * 30f + .0001f), 0, 15);
+
+        Vector3 anchor = view.WorldToScreenPoint(new Vector3(player.transform.position.x, player.FeetY + 1.8f));
+        float scale = Screen.height / 1080f;
+        float halfInkWidth = (column == 1 || column == 2 ? 97f : 165f) * scale;
+        float x = Mathf.Clamp(anchor.x, halfInkWidth + 4f, Screen.width - halfInkWidth - 4f);
+        float top = Mathf.Clamp(Screen.height - anchor.y - 100f * scale, 4f, Screen.height - 112f * scale);
+        Rect box = new Rect(x - 180f * scale, top, 360f * scale, 112f * scale);
+        Rect uv = new Rect(column / 4f, (15 - frame) / 16f, 1f / 4f, 1f / 16f);
+        GUI.DrawTextureWithTexCoords(box, dialogueFrames, uv);
     }
 
     public bool TrySwitchRealm()
@@ -158,6 +201,7 @@ public sealed class ShorelessGame : MonoBehaviour
                 checkpoint = towerStart.position;
                 towerWater.ResetTo(towerWater.low, false, false);
                 player.Teleport(checkpoint);
+                ShowDialogue(2, 2f);
                 break;
 
             case ShorelessTrigger.Action.Flood:
@@ -198,7 +242,10 @@ public sealed class ShorelessGame : MonoBehaviour
     void SaveCheckpoint(Vector2 point, bool flood, bool fast, bool startFlood = false)
     {
         // Store the same checkpoint height in either version of the map.
-        checkpoint = point + Vector2.up * (.61f - RealmHeight);
+        Vector2 spawn = point + Vector2.up * (.61f - RealmHeight);
+        if ((checkpoint - spawn).sqrMagnitude > .0001f || checkpointStage != Stage)
+            checkpointDeaths = 0;
+        checkpoint = spawn;
         checkpointStage = Stage;
         checkpointFlood = flood;
         checkpointFast = fast;
@@ -222,6 +269,9 @@ public sealed class ShorelessGame : MonoBehaviour
     {
         if (Finished || respawning) return;
         respawning = true;
+        nearbyLever = null;
+        dialogueEnd = 0f;
+        if (InTower) checkpointDeaths++;
         ShakeCamera(.35f);
         player.enabled = false;
         playerBody.simulated = false;
@@ -241,6 +291,8 @@ public sealed class ShorelessGame : MonoBehaviour
         playerArt.enabled = true;
         player.enabled = true;
         respawning = false;
+        if (InTower && checkpointDeaths == 3)
+            ShowDialogue(3, 3f);
     }
 
     void RestoreCheckpoint()
