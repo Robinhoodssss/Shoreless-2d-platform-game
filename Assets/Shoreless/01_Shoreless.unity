@@ -92907,6 +92907,9 @@ MonoBehaviour:
   illusionIn: {fileID: 8300000, guid: 9a0f4666fcfe2ff4d982c33ec560e6fe, type: 3}
   illusionOut: {fileID: 8300000, guid: 17e340c25a3575543a58d3f1e3242c2e, type: 3}
   jumpSound: {fileID: 8300000, guid: 1b5f35da16f26d445a3d8d87e94032a4, type: 3}
+  gemPickupSound: {fileID: 8300000, guid: 6f7c2a5eb29d4475aafcac6c61592d30, type: 3}
+  checkpointSound: {fileID: 8300000, guid: 58456131903b4bdf8c81a76d004b74ca, type: 3}
+  actionEffectVolume: 0.5
 --- !u!70 &2119850918
 CapsuleCollider2D:
   m_ObjectHideFlags: 0

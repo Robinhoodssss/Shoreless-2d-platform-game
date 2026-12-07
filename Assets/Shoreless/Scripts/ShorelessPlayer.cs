@@ -17,6 +17,9 @@ public sealed class ShorelessPlayer : MonoBehaviour
     [SerializeField] AudioClip illusionIn;
     [SerializeField] AudioClip illusionOut;
     [SerializeField] AudioClip jumpSound;
+    [SerializeField] AudioClip gemPickupSound;
+    [SerializeField] AudioClip checkpointSound;
+    [SerializeField, Range(0f, 1f)] float actionEffectVolume = .5f;
 
     ShorelessPlayerAppearance appearance;
     Rigidbody2D body;
@@ -81,7 +84,7 @@ public sealed class ShorelessPlayer : MonoBehaviour
         if (jumpBufferUntil > Time.time && groundedUntil > Time.time)
         {
             vertical = launchSpeed + Mathf.Max(0f, ride.y);
-            PlayActionSound(jumpSound);
+            PlayActionSound(jumpSound, actionEffectVolume);
             jumpBufferUntil = groundedUntil = 0f;
             shortHop = true;
             Grounded = false;
@@ -112,13 +115,19 @@ public sealed class ShorelessPlayer : MonoBehaviour
 
     public void PlayRealmSwitch(bool inIllusion) => PlayActionSound(inIllusion ? illusionIn : illusionOut);
 
-    void PlayActionSound(AudioClip clip)
+    void PlayActionSound(AudioClip clip, float volumeScale = 1f)
     {
         if (actionAudio && clip)
-            actionAudio.PlayOneShot(clip);
+            actionAudio.PlayOneShot(clip, volumeScale);
     }
 
-    public void PlayCheckpointFlash() => appearance.PlayCheckpointFlash();
+    internal void PlayGemPickupSound() => PlayActionSound(gemPickupSound, actionEffectVolume);
+
+    public void PlayCheckpointFeedback()
+    {
+        appearance.PlayCheckpointFlash();
+        PlayActionSound(checkpointSound, actionEffectVolume);
+    }
 
     void OnDisable() => appearance?.StopFlash();
 

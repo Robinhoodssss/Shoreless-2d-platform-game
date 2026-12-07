@@ -75,6 +75,7 @@ public sealed class ShorelessGemCounter : MonoBehaviour
         gems.Remove(key);
         foreach (var copy in copies) copy.Remove();
         collected++;
+        game.player.PlayGemPickupSound();
         if (pickupAnimation == null)
             pickupAnimation = StartCoroutine(AnimatePickups());
     }

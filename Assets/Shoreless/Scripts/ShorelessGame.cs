@@ -193,7 +193,7 @@ public sealed class ShorelessGame : MonoBehaviour
                 if ((checkpoint - spawn).sqrMagnitude > .0001f)
                 {
                     checkpoint = spawn;
-                    player.PlayCheckpointFlash();
+                    player.PlayCheckpointFeedback();
                 }
             }
 
@@ -275,7 +275,7 @@ public sealed class ShorelessGame : MonoBehaviour
             towerWater.ResetTo(spawnFeet - surfaceBase - FloodWaterGap, true, fast);
         }
 
-        player.PlayCheckpointFlash();
+        player.PlayCheckpointFeedback();
     }
 
     public void ShakeCamera(float amount)
