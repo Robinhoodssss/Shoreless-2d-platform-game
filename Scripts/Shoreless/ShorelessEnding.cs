@@ -9,11 +9,14 @@ public sealed class ShorelessEnding : MonoBehaviour
     const float FirstLineAt = 1.96f;
     const float SecondLineAt = 2.62f;
     const float TextFade = .42f;
+    internal const float ResultsDelay = SecondLineAt + TextFade + .5f;
+    internal const float ResultsFadeDuration = .9f;
 
     Camera view;
     RenderTexture sceneFrame;
     RenderTexture previousTarget;
     Material warp;
+    Canvas canvas;
     RawImage screen;
     RawImage firstLine;
     RawImage secondLine;
@@ -27,7 +30,7 @@ public sealed class ShorelessEnding : MonoBehaviour
         view.targetTexture = sceneFrame;
         warp = new Material(warpShader);
 
-        var canvas = new GameObject("Tower ending", typeof(Canvas)).GetComponent<Canvas>();
+        canvas = new GameObject("Tower ending", typeof(Canvas)).GetComponent<Canvas>();
         canvas.transform.SetParent(transform, false);
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 200;
@@ -62,6 +65,7 @@ public sealed class ShorelessEnding : MonoBehaviour
 
     void Show(float age)
     {
+        float closing = Mathf.Clamp01((age - ResultsDelay) / ResultsFadeDuration);
         if (age < BlackAt)
         {
             warp.SetFloat("_Warp", Fade(age, 0f, .92f));
@@ -75,12 +79,18 @@ public sealed class ShorelessEnding : MonoBehaviour
                 screen.texture = Texture2D.whiteTexture;
                 ReleaseFrame();
             }
-            screen.color = Color.Lerp(Color.black, Color.white, Fade(age, WhiteStarts, WhiteAt));
+            screen.color = Color.Lerp(Color.black, Color.white, Fade(age, WhiteStarts, WhiteAt) * (1f - closing));
+            if (closing >= 1f)
+            {
+                canvas.enabled = false;
+                enabled = false;
+                return;
+            }
         }
 
         float width = Mathf.Min(Screen.width * .88f, Screen.height * .82f);
-        PlaceLine(firstLine, width, .048f, Fade(age, FirstLineAt, FirstLineAt + TextFade));
-        PlaceLine(secondLine, width, -.043f, Fade(age, SecondLineAt, SecondLineAt + TextFade));
+        PlaceLine(firstLine, width, .048f, Fade(age, FirstLineAt, FirstLineAt + TextFade) * (1f - closing));
+        PlaceLine(secondLine, width, -.043f, Fade(age, SecondLineAt, SecondLineAt + TextFade) * (1f - closing));
     }
 
     static void PlaceLine(RawImage line, float width, float y, float alpha)

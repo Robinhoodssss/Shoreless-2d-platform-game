@@ -17,6 +17,7 @@ public sealed class ShorelessGemCounter : MonoBehaviour
     Coroutine pickupAnimation;
     int collected;
     int displayed;
+    public int Collected => collected;
 
     void Start()
     {

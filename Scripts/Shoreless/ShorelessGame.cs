@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public sealed class ShorelessGame : MonoBehaviour
 {
@@ -27,8 +28,18 @@ public sealed class ShorelessGame : MonoBehaviour
     const float ShakeDuration = .15f;
     const float RespawnDelay = 1f;
     const float FloodWaterGap = 5f;
-    const int EntranceDialogue = 4;
-    const int FloodDialogue = 5;
+    static readonly string[] EntranceLines =
+    {
+        "Ah... something's in my head.",
+        "Press F to switch between Reality and Illusion."
+    };
+    static readonly string[] FloodLines =
+    {
+        "I think I triggered something.",
+        "The water is starting to rise.",
+        "Maybe I should switch between the two worlds more often."
+    };
+    static readonly string[] RaftLines = { "Maybe I need to use that piece of wood." };
 
     public bool InTower { get; private set; }
     public bool InIllusion { get; private set; }
@@ -43,12 +54,18 @@ public sealed class ShorelessGame : MonoBehaviour
     ShorelessWaterLever[] levers;
     ShorelessWaterLever nearbyLever;
     Texture2D dialogueFrames;
-    Texture2D checkpointDialogueFrames;
     float leverDialogueStart;
     float dialogueStart;
     float dialogueEnd;
     int dialogueColumn;
     bool entranceDialogueShown;
+    bool raftDialogueShown;
+    string[] dialogueLines;
+    float secondsPerLine;
+    float finishStarted;
+    ShorelessGemCounter gemCounter;
+    GUIStyle dialogueStyle;
+    GUIStyle endingStyle;
     int checkpointDeaths;
     Rigidbody2D playerBody;
     SpriteRenderer playerArt;
@@ -61,7 +78,7 @@ public sealed class ShorelessGame : MonoBehaviour
     {
         levers = FindObjectsOfType<ShorelessWaterLever>();
         dialogueFrames = Resources.Load<Texture2D>("ShorelessDialogue");
-        checkpointDialogueFrames = Resources.Load<Texture2D>("ShorelessCheckpointDialogue");
+        gemCounter = FindObjectOfType<ShorelessGemCounter>();
         ShowDialogue(0, 2f);
         playerBody = player.GetComponent<Rigidbody2D>();
         playerArt = player.GetComponentInChildren<SpriteRenderer>();
@@ -71,14 +88,14 @@ public sealed class ShorelessGame : MonoBehaviour
 
     void Update()
     {
-        if (respawning) return;
+        if (respawning || Finished) return;
         if (Input.GetKeyDown(KeyCode.F)) TrySwitchRealm();
 
         ShorelessWaterLever closest = null;
         float bestDistance = float.PositiveInfinity;
         foreach (var lever in levers)
         {
-            if (lever.water != (InTower ? towerWater : shoreWater) || !lever.InReach) continue;
+            if (!lever.isActiveAndEnabled || lever.water != (InTower ? towerWater : shoreWater) || !lever.InReach) continue;
             float distance = (lever.transform.position - player.transform.position).sqrMagnitude;
             if (distance >= bestDistance) continue;
             closest = lever;
@@ -97,21 +114,41 @@ public sealed class ShorelessGame : MonoBehaviour
 
     void ShowDialogue(int column, float readSeconds)
     {
+        dialogueLines = null;
         dialogueColumn = column;
         dialogueStart = Time.time;
         dialogueEnd = dialogueStart + .5f + readSeconds;
     }
 
+    void ShowDialogue(string[] lines, float readSeconds)
+    {
+        dialogueLines = lines;
+        secondsPerLine = readSeconds;
+        dialogueStart = Time.time;
+        dialogueEnd = dialogueStart + lines.Length * readSeconds;
+    }
+
     void OnGUI()
     {
-        if (Event.current.type != EventType.Repaint || respawning || Finished) return;
+        if (Finished)
+        {
+            DrawEnding();
+            return;
+        }
+        if (Event.current.type != EventType.Repaint || respawning) return;
 
         float now = Time.time;
-        bool showCheckpoint = dialogueColumn >= EntranceDialogue && now < dialogueEnd;
-        bool showLever = !showCheckpoint && nearbyLever && nearbyLever.CanPull;
+        if (dialogueLines != null && now < dialogueEnd)
+        {
+            int line = Mathf.Clamp((int)((now - dialogueStart) / secondsPerLine), 0, dialogueLines.Length - 1);
+            DrawDialogueLine(dialogueLines[line]);
+            return;
+        }
+
+        bool showLever = nearbyLever && nearbyLever.CanPull;
         if (!showLever && now >= dialogueEnd) return;
 
-        Texture2D frames = showCheckpoint ? checkpointDialogueFrames : dialogueFrames;
+        Texture2D frames = dialogueFrames;
         if (!frames) return;
 
         int column = showLever ? 1 : dialogueColumn;
@@ -124,10 +161,59 @@ public sealed class ShorelessGame : MonoBehaviour
         float x = Mathf.Clamp(anchor.x, halfInkWidth + 4f, Screen.width - halfInkWidth - 4f);
         float top = Mathf.Clamp(Screen.height - anchor.y - 100f * scale, 4f, Screen.height - 112f * scale);
         Rect box = new Rect(x - 180f * scale, top, 360f * scale, 112f * scale);
-        float columnWidth = showCheckpoint ? .5f : .25f;
-        int atlasColumn = showCheckpoint ? column - EntranceDialogue : column;
-        Rect uv = new Rect(atlasColumn * columnWidth, (15 - frame) / 16f, columnWidth, 1f / 16f);
+        const float columnWidth = .25f;
+        Rect uv = new Rect(column * columnWidth, (15 - frame) / 16f, columnWidth, 1f / 16f);
         GUI.DrawTextureWithTexCoords(box, frames, uv);
+    }
+
+    void DrawDialogueLine(string line)
+    {
+        dialogueStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
+        dialogueStyle.fontSize = Mathf.Max(14, Mathf.RoundToInt(Screen.height * .024f));
+        dialogueStyle.normal.textColor = new Color(.9f, .96f, .94f);
+        float padding = Mathf.Max(10f, Screen.height * .016f);
+        var content = new GUIContent(line);
+        float width = Mathf.Min(Screen.width - 16f, dialogueStyle.CalcSize(content).x + padding * 2f);
+        float height = dialogueStyle.CalcHeight(content, width - padding * 2f) + padding;
+        Vector3 anchor = view.WorldToScreenPoint(new Vector3(player.transform.position.x, player.FeetY + 2.1f));
+        float x = Mathf.Clamp(anchor.x - width * .5f, 8f, Screen.width - width - 8f);
+        float y = Mathf.Clamp(Screen.height - anchor.y - height, 8f, Screen.height - height - 8f);
+        Rect box = new Rect(x, y, width, height);
+        GUI.DrawTexture(box, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f,
+            new Color(.64f, .79f, .74f), 0f, 5f);
+        GUI.DrawTexture(new Rect(x + 1f, y + 1f, width - 2f, height - 2f),
+            Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(.03f, .09f, .11f), 0f, 4f);
+        GUI.Label(new Rect(x + padding, y, width - padding * 2f, height), content, dialogueStyle);
+    }
+
+    void DrawEnding()
+    {
+        float elapsed = Time.unscaledTime - finishStarted;
+        if (elapsed < 0f) return;
+
+        GUI.depth = -100;
+        const float fade = ShorelessEnding.ResultsFadeDuration;
+        GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture,
+            ScaleMode.StretchToFill, true, 0f, new Color(0f, 0f, 0f, Mathf.Clamp01(elapsed / fade)), 0f, 0f);
+        if (elapsed < fade) return;
+
+        endingStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
+        Color previous = GUI.color;
+        GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((elapsed - fade) / .6f));
+        float height = Screen.height;
+        float width = Screen.width;
+        endingStyle.fontStyle = FontStyle.Bold;
+        endingStyle.fontSize = Mathf.Max(22, Mathf.RoundToInt(height * .057f));
+        endingStyle.normal.textColor = new Color(.91f, .96f, .93f);
+        GUI.Label(new Rect(0, height * .34f, width, height * .1f), "THE TOWER IS BEHIND YOU", endingStyle);
+        endingStyle.fontStyle = FontStyle.Normal;
+        endingStyle.fontSize = Mathf.Max(15, Mathf.RoundToInt(height * .028f));
+        endingStyle.normal.textColor = new Color(.58f, .85f, .81f);
+        int gems = gemCounter ? gemCounter.Collected : 0;
+        GUI.Label(new Rect(0, height * .46f, width, height * .07f), $"Gems collected: {gems}", endingStyle);
+        GUI.color = previous;
+        if (elapsed >= 1.5f && GUI.Button(new Rect(width * .5f - 88f, height * .59f, 176f, 34f), "Return to Title"))
+            SceneManager.LoadScene(0);
     }
 
     public bool TrySwitchRealm()
@@ -166,7 +252,7 @@ public sealed class ShorelessGame : MonoBehaviour
         if (!Finished && !respawning && player.FeetY <= towerWater.SurfaceY(waterSurface))
             Respawn();
 
-        if (!respawning && player.Grounded && Stage + 1 < stageEntries.Length && feet >= stageEntries[Stage + 1])
+        if (!Finished && !respawning && player.Grounded && Stage + 1 < stageEntries.Length && feet >= stageEntries[Stage + 1])
             Stage++;
 
         float size = TowerCameraSize;
@@ -186,7 +272,7 @@ public sealed class ShorelessGame : MonoBehaviour
 
     public void Touch(ShorelessTrigger.Action action, Vector2 point, int section)
     {
-        if (respawning) return;
+        if (respawning || Finished) return;
         if (action == ShorelessTrigger.Action.CoastCheckpoint)
         {
             if (!InTower && !Finished)
@@ -215,14 +301,14 @@ public sealed class ShorelessGame : MonoBehaviour
                 checkpoint = towerStart.position;
                 towerWater.ResetTo(towerWater.low, false, false);
                 player.Teleport(checkpoint);
-                ShowDialogue(2, 2f);
+                dialogueEnd = 0f;
                 break;
 
             case ShorelessTrigger.Action.Flood:
                 if (towerWater.Flooding) break;
                 Stage = Mathf.Max(Stage, 1);
                 SaveCheckpoint(point, true, false, startFlood: true);
-                ShowDialogue(FloodDialogue, 2f);
+                ShowDialogue(FloodLines, 2.7f);
                 break;
 
             case ShorelessTrigger.Action.FasterFlood:
@@ -242,15 +328,27 @@ public sealed class ShorelessGame : MonoBehaviour
                 if (action == ShorelessTrigger.Action.EntranceCheckpoint && !entranceDialogueShown)
                 {
                     entranceDialogueShown = true;
-                    ShowDialogue(EntranceDialogue, 3f);
+                    ShowDialogue(EntranceLines, 3f);
                 }
+                break;
+
+            case ShorelessTrigger.Action.RaftHint:
+                if (raftDialogueShown) break;
+                raftDialogueShown = true;
+                ShowDialogue(RaftLines, 3f);
                 break;
 
             case ShorelessTrigger.Action.Finish:
                 Finished = true;
+                finishStarted = Time.unscaledTime;
                 player.enabled = false;
                 playerBody.simulated = false;
-                gameObject.AddComponent<ShorelessEnding>().Play(view, endingWarp, endingWords);
+                towerWater.enabled = false;
+                if (endingWarp && endingWords)
+                {
+                    gameObject.AddComponent<ShorelessEnding>().Play(view, endingWarp, endingWords);
+                    finishStarted += ShorelessEnding.ResultsDelay;
+                }
                 Debug.Log("SHORELESS tower completed");
                 break;
         }

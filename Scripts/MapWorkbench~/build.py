@@ -202,7 +202,8 @@ def export(project, catalog_guids=()):
                 obj.update(to=point(destination, origin), destinationId=destination)
         elif script == TRIGGER:
             action = int(field(b, 'action', '0'))
-            kind = {0: 'gate', 2: 'flood', 3: 'flood', 4: 'checkpoint', 5: 'finish', 6: 'checkpoint'}.get(action, 'trigger')
+            kind = {0: 'gate', 2: 'flood', 3: 'flood', 4: 'checkpoint', 5: 'finish',
+                    6: 'checkpoint', 7: 'checkpoint', 8: 'dialogue'}.get(action, 'trigger')
             obj.update(kind=kind, action=action, stage=int(field(b, 'section', '0')),
                        name=parts[-2] if parts[-1].endswith('trigger') else parts[-1], editable=action in (4, 6))
         data['objects'].append(obj)
@@ -299,7 +300,7 @@ def main():
     output = output.replace('/* WORKBENCH_DATA */', json.dumps(data, ensure_ascii=False).replace('<', r'\u003c'))
     output = output.replace('/* WORKBENCH_JS */', (HERE / 'editor.js').read_text(encoding='utf-8'))
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(output, encoding='utf-8')
+    args.output.write_text(output, encoding='utf-8', newline='\n')
     for k, section in data['sections'].items():
         print(k, {realm: (sum(len(layer['cells']) for layer in d['layers'].values()), len(d['objects']))
                   for realm, d in section['views'].items()})

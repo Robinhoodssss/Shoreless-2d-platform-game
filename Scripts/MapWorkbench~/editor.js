@@ -19,7 +19,7 @@ const decorationNames = {
     wall_beam: '墙梁', wall_drain: '墙面排水口', wall_pilaster: '壁柱', wall_window: '墙窗',
     shackles: '镣铐', chain_long: '长铁链', ladder: '木梯', platform_wood: '木平台',
 };
-const objectNames = { platform: '移动平台', float: '潮汐浮木', checkpoint: '存档点', coin: '金币', flood: '涨水存档点', hazard: '摆动陷阱', gate: '入口', finish: '终点', spawn: '出生点', trigger: '触发器' };
+const objectNames = { platform: '移动平台', float: '潮汐浮木', checkpoint: '存档点', coin: '金币', flood: '涨水存档点', hazard: '摆动陷阱', gate: '入口', finish: '终点', spawn: '出生点', trigger: '触发器', dialogue: '浮木提示' };
 const paletteColors = { grey: '#72868c', green: '#6c8876', blue: '#579fc8', red: '#bc686d', orange: '#d29a61' };
 const platformStyles = {
     grey: ['灰石 · 现实', 'reality'], green: ['苔绿石 · 通用', 'both'],
@@ -869,7 +869,8 @@ function render() {
         ctx.strokeRect(bx - 3, by - 3, 6, 6);
         ctx.lineWidth = 1;
     };
-    const colors = { checkpoint: '#c7e89e', coin: '#f6d077', flood: '#77d8d7', gate: '#d0b781', finish: '#e5cc8a', hazard: '#d89b8d', spawn: '#80c9ea', platform: '#e3c789', float: '#caa481' };
+    const checkpointColor = realm === 'illusion' ? '#ff777e' : realm === 'reality' ? '#79cbff' : '#c7e89e';
+    const colors = { checkpoint: checkpointColor, coin: '#f6d077', flood: checkpointColor, gate: '#d0b781', finish: '#e5cc8a', hazard: '#d89b8d', spawn: '#80c9ea', platform: '#e3c789', float: '#caa481', dialogue: '#d8baf3' };
     for (const obj of objects()) {
         const [x, y] = obj.at;
         const [px, py] = project(x, y);
@@ -894,13 +895,13 @@ function render() {
             if (image?.naturalWidth) ctx.drawImage(image, px - size / 2, py - size / 2, size, size);
             if (active) { ctx.strokeStyle = color; ctx.strokeRect(px - size / 2 - 2, py - size / 2 - 2, size + 4, size + 4); }
         } else {
-            const glyph = { checkpoint: '◇', flood: '◈', gate: '⇥', finish: '⚑', hazard: '×', spawn: '▷' }[obj.kind] || '·';
+            const glyph = { checkpoint: '◇', flood: '◈', gate: '⇥', finish: '⚑', hazard: '×', spawn: '▷', dialogue: '…' }[obj.kind] || '·';
             ctx.fillStyle = '#101b20'; ctx.fillRect(px - 8, py - 19, 16, 16);
             ctx.strokeStyle = active ? '#e6f9c5' : `${color}88`; ctx.strokeRect(px - 8, py - 19, 16, 16);
             ctx.textAlign = 'center'; ctx.fillStyle = color; ctx.font = '15px Segoe UI'; ctx.fillText(glyph, px, py - 6);
             ctx.textAlign = 'left';
         }
-        if (active || (scale > 13 && ['checkpoint', 'flood', 'spawn', 'gate', 'finish'].includes(obj.kind))) {
+        if (active || (scale > 13 && ['checkpoint', 'flood', 'spawn', 'gate', 'finish', 'dialogue'].includes(obj.kind))) {
             ctx.fillStyle = color; ctx.font = '11px "Microsoft YaHei", sans-serif';
             ctx.fillText(active ? obj.name : objectNames[obj.kind], px + 11, py - 8);
         }

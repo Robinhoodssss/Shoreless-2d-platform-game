@@ -2,7 +2,7 @@ using UnityEngine;
 
 public sealed class ShorelessTrigger : MonoBehaviour
 {
-    public enum Action { Gate, Flood = 2, FasterFlood, Checkpoint, Finish, CoastCheckpoint, EntranceCheckpoint }
+    public enum Action { Gate, Flood = 2, FasterFlood, Checkpoint, Finish, CoastCheckpoint, EntranceCheckpoint, RaftHint }
 
     public ShorelessGame game;
     public Action action;
