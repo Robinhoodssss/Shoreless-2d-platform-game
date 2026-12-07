@@ -1,5 +1,14 @@
 {
   "dependencies": {
+    "com.shoreless.scripts": {
+      "version": "file:../Scripts",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.unity.render-pipelines.universal": "14.0.12",
+        "com.unity.ugui": "1.0.0"
+      }
+    },
     "com.unity.2d.animation": {
       "version": "9.2.0",
       "depth": 1,
