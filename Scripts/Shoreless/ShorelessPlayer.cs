@@ -151,7 +151,7 @@ public sealed class ShorelessPlayer : MonoBehaviour
 
         body.velocity = Vector2.zero;
         body.gravityScale = gravityScale;
-        horizontal = jumpBufferUntil = groundedUntil = 0f;
+        horizontal = jumpBufferUntil = 0f;
         shortHop = wasGrounded = false;
         art.transform.localScale = artScale;
     }

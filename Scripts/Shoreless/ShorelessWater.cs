@@ -18,10 +18,7 @@ public sealed class ShorelessWater : MonoBehaviour
     public bool Frozen { get; private set; }
     float resumeAt;
     float phase;
-    float intro;
-    float introStart;
     float currentSpeed;
-    const float IntroSeconds = 1.4f;
     const float FillBottom = -32f;
 
     public float SurfaceY(int index)
@@ -57,11 +54,6 @@ public sealed class ShorelessWater : MonoBehaviour
             float wave = (1f - Mathf.Cos(phase * 2f * Mathf.PI / period)) * .5f;
             Height = low + amplitude * wave;
         }
-        else if (intro < IntroSeconds)
-        {
-            intro += dt;
-            Height = Mathf.SmoothStep(introStart, introStart + 1.5f, intro / IntroSeconds);
-        }
         else
         {
             Height += currentSpeed * dt;
@@ -71,20 +63,10 @@ public sealed class ShorelessWater : MonoBehaviour
         DrawWater();
     }
 
-    public void BeginRise(float minimum)
-    {
-        if (Flooding) return;
-        Flooding = true;
-        intro = 0f;
-        introStart = Mathf.Max(Height, minimum);
-        currentSpeed = riseSpeed;
-    }
-
     public void SpeedUp(float minimum)
     {
-        BeginRise(minimum);
+        Flooding = true;
         currentSpeed = fastSpeed;
-        intro = IntroSeconds;
         if (!Frozen) Height = Mathf.Max(Height, minimum);
     }
 
@@ -92,7 +74,6 @@ public sealed class ShorelessWater : MonoBehaviour
     {
         Frozen = false;
         phase = 0f;
-        intro = IntroSeconds;
         Height = height;
         Flooding = flood;
         currentSpeed = fast ? fastSpeed : riseSpeed;
