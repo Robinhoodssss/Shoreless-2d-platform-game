@@ -71578,6 +71578,8 @@ MonoBehaviour:
   towerParallaxBg: {fileID: 1024354390}
   towerViewSize: 8.5
   towerTop: 230
+  endingWarp: {fileID: 4800000, guid: 10c9fc3d92b44241a10acff472bc2e68, type: 3}
+  endingWords: {fileID: 2800000, guid: 0c2b8bd452fb44b4bbfb2b76b04ecec9, type: 3}
 --- !u!4 &1557259035
 Transform:
   m_ObjectHideFlags: 0

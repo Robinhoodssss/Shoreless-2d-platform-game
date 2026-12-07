@@ -18,6 +18,8 @@ public sealed class ShorelessGame : MonoBehaviour
     [SerializeField] GameObject towerParallaxBg;
     [SerializeField] float towerViewSize = 8.5f;
     [SerializeField] float towerTop = 200f;
+    [SerializeField] Shader endingWarp;
+    [SerializeField] Texture2D endingWords;
 
     const float TowerWidth = 44f;
     const float TowerCameraPlayerOffset = .14f;
@@ -246,6 +248,9 @@ public sealed class ShorelessGame : MonoBehaviour
 
             case ShorelessTrigger.Action.Finish:
                 Finished = true;
+                player.enabled = false;
+                playerBody.simulated = false;
+                gameObject.AddComponent<ShorelessEnding>().Play(view, endingWarp, endingWords);
                 Debug.Log("SHORELESS tower completed");
                 break;
         }
