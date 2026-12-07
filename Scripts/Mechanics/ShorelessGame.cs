@@ -1,3 +1,7 @@
+// 【机制脚本】ShorelessGame —— 关卡总控（状态机）
+// 它自己不搬砖，只负责回答三个问题：玩家现在在哪一层？走到第几个阶段？什么时候算死？
+// 其它脚本都靠读它的 InTower / InIllusion / Finished / Stage 决定自己要做什么。
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -22,6 +26,8 @@ public sealed class ShorelessGame : MonoBehaviour
     [SerializeField] Shader endingWarp;
     [SerializeField] Texture2D endingWords;
 
+    // 塔的几何参数：塔宽、相机左右偏移量、塔底高度。
+    // 后面所有相机跟随和检查点高度换算都基于这几个数。
     const float TowerWidth = 44f;
     const float TowerCameraPlayerOffset = .14f;
     const float TowerBottom = -3f;
@@ -43,6 +49,8 @@ public sealed class ShorelessGame : MonoBehaviour
     };
     static readonly string[] RaftLines = { "Maybe I need to use that piece of wood." };
 
+    // 对外的四个状态位：是否已进塔、是否在幻觉层、是否已通关、当前阶段号。
+    // 这是整个项目里最常被别的脚本读取的接口。
     public bool InTower { get; private set; }
     public bool InIllusion { get; private set; }
     public bool Finished { get; private set; }
@@ -78,6 +86,8 @@ public sealed class ShorelessGame : MonoBehaviour
     float shakeAmount;
     public float RealmHeight => InIllusion ? illusion.position.y - reality.position.y : 0f;
 
+    // 开局准备：把所有水位拉杆收集起来（后面每帧找最近的那个），
+    // 载入对话图集，记下回血点，并把玩家放到海岸出生点。
     void Start()
     {
         levers = FindObjectsOfType<ShorelessWaterLever>();
@@ -91,6 +101,8 @@ public sealed class ShorelessGame : MonoBehaviour
         player.Teleport(checkpoint);
     }
 
+    // 每帧只做三件事：按 F 尝试切换世界、找出玩家身边最近且可用的拉杆、
+    // 玩家按 E 时拉动那根拉杆。其余逻辑都交给触发器或别的脚本。
     void Update()
     {
         if (respawning || Finished) return;
@@ -122,6 +134,8 @@ public sealed class ShorelessGame : MonoBehaviour
             closest.TryPull();
     }
 
+    // 对话不在这里画，这里只记录：从哪一列取图、从第几秒开始、播到第几秒结束。
+    // 真正的绘制在 OnGUI 里按时间算进度。
     void ShowDialogue(int column, float readSeconds)
     {
         dialogueLines = null;
@@ -149,6 +163,8 @@ public sealed class ShorelessGame : MonoBehaviour
         }
     }
 
+    // 用 IMGUI 直接在屏幕上贴图：对话气泡按 30 帧/秒切图，逐行显示台词；
+    // 通关后切换到结局字幕（黑场→白场→两行字→返回标题按钮）。
     void OnGUI()
     {
         if (Finished)
@@ -245,6 +261,10 @@ public sealed class ShorelessGame : MonoBehaviour
             SceneManager.LoadScene(0);
     }
 
+    // 【世界切换机制】核心就是一段位移：
+    // 先算出两层之间的高度差，把玩家目标点整体平移过去；
+    // 用 CanArriveAt 做一次碰撞体检，确认落点不会卡进墙里才真正切换；
+    // 切换成功后换玩家配色、播放切换音效——所以玩家看到的是“穿到另一个世界”。
     public bool TrySwitchRealm()
     {
         if (!InTower || Finished || respawning) return false;
@@ -260,6 +280,8 @@ public sealed class ShorelessGame : MonoBehaviour
         return true;
     }
 
+    // 相机与死亡线：海岸段横向跟随玩家；进塔后按玩家高度纵向跟随，并夹在塔的上下限内。
+    // 两种模式下只要脚底低于当前水面高度就判定死亡，调用 Respawn。
     void LateUpdate()
     {
         float strength = Mathf.Clamp01(1f - (Time.time - shakeStarted) / ShakeDuration);
@@ -288,7 +310,7 @@ public sealed class ShorelessGame : MonoBehaviour
         float halfViewWidth = size * view.aspect;
         float left = reality.position.x;
         float baseY = reality.position.y + RealmHeight;
-        // Keep the player slightly right of center as the camera follows the right shaft.
+
         float followX = player.transform.position.x - halfViewWidth * TowerCameraPlayerOffset;
         float towerX = Mathf.Max(left + halfViewWidth, followX + shake.x);
         float towerY = Mathf.Clamp(player.transform.position.y + size * .45f + shake.y,
@@ -299,6 +321,9 @@ public sealed class ShorelessGame : MonoBehaviour
 
     float TowerCameraSize => Mathf.Min(towerViewSize, TowerWidth / (2f * view.aspect));
 
+    // 【事件总入口】场景里所有触发器最后都汇到这里，按 action 分发：
+    // 门=进塔换背景、洪水=开始上涨、加速洪水=提速、检查点=存档、
+    // 终点=播结局、海岸检查点=记回血点、木筏提示=弹一句提示。
     public void Touch(ShorelessTrigger.Action action, Vector2 point, int section)
     {
         if (respawning || Finished) return;
@@ -356,7 +381,7 @@ public sealed class ShorelessGame : MonoBehaviour
                 Stage = Mathf.Max(Stage, 2);
                 if (towerWater.Flooding && !startedFastFlood)
                 {
-                    // The upper checkpoint changes the speed without moving the waterline.
+
                     towerWater.SpeedUp(towerWater.Height);
                     startedFastFlood = true;
                 }
@@ -397,9 +422,11 @@ public sealed class ShorelessGame : MonoBehaviour
                 yield return lift;
     }
 
+    // 存档：把当前点换算成“两层通用高度”（减去层高差），
+    // 同时记下阶段号、水位是否在涨、是否已提速，这样重生才能完整还原现场。
     void SaveCheckpoint(Vector2 point, bool flood, bool fast, bool startFlood = false, int dialogue = -1)
     {
-        // Store the same checkpoint height in either version of the map.
+
         Vector2 spawn = point + Vector2.up * (.61f - RealmHeight);
         if ((checkpoint - spawn).sqrMagnitude > .0001f || checkpointStage != Stage)
         {
@@ -427,6 +454,8 @@ public sealed class ShorelessGame : MonoBehaviour
         shakeAmount = amount;
     }
 
+    // 死亡流程：锁住玩家输入与刚体、震屏，1 秒后回到检查点。
+    // 连死 3 次会额外弹一句“要不要试试多切世界”的提示。
     public void Respawn()
     {
         if (Finished || respawning) return;
@@ -458,6 +487,8 @@ public sealed class ShorelessGame : MonoBehaviour
             retryDialoguePending = true;
     }
 
+    // 重生还原：把玩家放回检查点（加上当前层高差），
+    // 恢复阶段、洪水开关与水位高度，并让所有平台回到初始位置。
     void RestoreCheckpoint()
     {
         player.Teleport(checkpoint + Vector2.up * RealmHeight);

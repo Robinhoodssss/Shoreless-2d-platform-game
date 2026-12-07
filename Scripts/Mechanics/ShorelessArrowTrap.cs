@@ -1,3 +1,6 @@
+// 【机制脚本】ShorelessArrowTrap —— 箭陷阱
+// 一个三状态的小机器：冷却 → 蓄力 → 发射。
+
 using UnityEngine;
 
 public sealed class ShorelessArrowTrap : MonoBehaviour
@@ -6,6 +9,8 @@ public sealed class ShorelessArrowTrap : MonoBehaviour
     public SpriteRenderer launcher;
     public Sprite ready;
     public Sprite projectile;
+    // 参数：射程 12 格、冷却 2.3 秒、首次延迟；
+    // 另外还有两个隐藏常量：蓄力 0.55 秒、箭速 13。
     public float range = 12f;
     public float cooldown = 2.3f;
     public float initialDelay;
@@ -20,6 +25,8 @@ public sealed class ShorelessArrowTrap : MonoBehaviour
     float travelled;
     bool charging;
 
+    // 预先造一支隐藏的箭（跟随陷阱位置），设置只和地面、玩家碰撞，
+    // 并记住发射器的“待机”和“蓄力”两张图。
     void Awake()
     {
         idle = launcher.sprite;
@@ -27,7 +34,7 @@ public sealed class ShorelessArrowTrap : MonoBehaviour
         solid.useTriggers = false;
         var art = new GameObject("Flying arrow").AddComponent<SpriteRenderer>();
         art.sprite = projectile;
-        art.flipX = true; // The supplied arrow sprite points left.
+        art.flipX = true;
         art.sortingOrder = launcher.sortingOrder + 1;
         arrow = art.transform;
         arrow.SetParent(transform, false);
@@ -35,6 +42,8 @@ public sealed class ShorelessArrowTrap : MonoBehaviour
         shotAt = Time.time + initialDelay;
     }
 
+    // 状态推进：冷却结束且玩家进入 12 格范围 → 换蓄力图开始蓄力；
+    // 蓄力到点 → 复位移置、显示箭、进入飞行；飞行期间每帧调用 AdvanceArrow。
     void FixedUpdate()
     {
         if (arrow.gameObject.activeSelf) AdvanceArrow();
@@ -57,6 +66,8 @@ public sealed class ShorelessArrowTrap : MonoBehaviour
         arrow.gameObject.SetActive(true);
     }
 
+    // 箭飞行：从箭头位置向前做 CircleCast，
+    // 命中玩家就判定重生，命中墙或超过射程就让箭消失。
     void AdvanceArrow()
     {
         float distance = Speed * Time.fixedDeltaTime;

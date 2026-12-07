@@ -1,3 +1,7 @@
+// 【机制脚本】ShorelessPlatform —— 一个脚本管三种平台
+// 看它挂了哪个字段就知道是哪种：挂 water 是浮动木筏，挂 destination 是升降平台，
+// 挂 crumbleBurst 是“站久了会塌”的木板。
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -6,6 +10,8 @@ using UnityEngine.Tilemaps;
 [RequireComponent(typeof(Rigidbody2D))]
 public sealed class ShorelessPlatform : MonoBehaviour
 {
+    // 模式开关：water = 随水位浮动；destination = 两点间往返；
+    // crumbleBurst = 可塌陷。三者都不挂就只是块静止平台。
     public ShorelessWater water;
     public Transform destination;
     public int waterSurface;
@@ -32,6 +38,8 @@ public sealed class ShorelessPlatform : MonoBehaviour
 
     public Vector2 Velocity { get; private set; }
 
+    // 初始化：记下出生位置；木筏还要算出“自身底部到原点”的距离，
+    // 这样贴水面时才知道该抬多高。
     void Awake()
     {
         body = GetComponent<Rigidbody2D>();
@@ -45,7 +53,7 @@ public sealed class ShorelessPlatform : MonoBehaviour
         }
         if (water)
         {
-            // The water renderer and the floating collider update in the same physics step.
+
             body.interpolation = RigidbodyInterpolation2D.None;
             var tiles = GetComponentInChildren<Tilemap>();
             bottomOffset = float.PositiveInfinity;
@@ -81,11 +89,13 @@ public sealed class ShorelessPlatform : MonoBehaviour
         Velocity = Vector2.zero;
     }
 
+    // 木筏高度的核心公式：水面高度 − 底部偏移 − 0.12 的缝隙；
+    // 再按“是否跟随低潮 / 是否有上限”做夹取，保证木筏不会钻到石头下面。
     float FloatHeight()
     {
         float waterY = water.SurfaceY(waterSurface);
         float target = waterY - bottomOffset - .12f;
-        // The raft rests on stone until the flood reaches its underside.
+
         if (followWaterWithoutLimits)
             return water.Flooding ? Mathf.Max(origin.y, target) : origin.y;
         float upper = destination ? destination.position.y : origin.y + water.amplitude;
@@ -93,11 +103,14 @@ public sealed class ShorelessPlatform : MonoBehaviour
         return Mathf.Clamp(target, lower, upper);
     }
 
+    // 玩家站在上面时由 ShorelessPlayer 每帧调用，这里只做一件事：开始计时。
     public void StandOn()
     {
         if (crumbleBurst) stoodOn = true;
     }
 
+    // 每物理帧算出下一位置，并把“这帧移动了多少”存成 Velocity，
+    // 玩家正是靠这个速度被平台带着走的；站立时间到 2 秒就启动塌陷。
     void FixedUpdate()
     {
         if (collapse != null) return;
@@ -111,7 +124,6 @@ public sealed class ShorelessPlatform : MonoBehaviour
                 return;
             }
 
-            // Shake the tiles visually while the supporting collider stays steady.
             crumbleTiles.tileAnchor = stoodFor >= StandLimit - WarningTime
                 ? restAnchor + (Vector3)Random.insideUnitCircle * .07f
                 : restAnchor;
@@ -134,6 +146,8 @@ public sealed class ShorelessPlatform : MonoBehaviour
         body.MovePosition(next);
     }
 
+    // 塌陷演出：先关掉物理、震屏、喷一次碎屑粒子，
+    // 再用“时间平方 × 20”的曲线加速下坠，最后把瓦片渲染关掉。
     IEnumerator Collapse()
     {
         Vector3 start = transform.position;
