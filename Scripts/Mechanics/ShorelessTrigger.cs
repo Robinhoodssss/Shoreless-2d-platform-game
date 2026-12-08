@@ -18,3 +18,7 @@ public sealed class ShorelessTrigger : MonoBehaviour
             game.Touch(action, transform.position, section);
     }
 }
+
+// ============================================================
+// 作者：许思齐
+// ============================================================

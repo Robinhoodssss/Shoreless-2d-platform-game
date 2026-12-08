@@ -92017,6 +92017,7 @@ MonoBehaviour:
   jumpSound: {fileID: 8300000, guid: 1b5f35da16f26d445a3d8d87e94032a4, type: 3}
   gemPickupSound: {fileID: 8300000, guid: 6f7c2a5eb29d4475aafcac6c61592d30, type: 3}
   checkpointSound: {fileID: 8300000, guid: 58456131903b4bdf8c81a76d004b74ca, type: 3}
+  leverPullSound: {fileID: 8300000, guid: 8a84a79c424545f8a8b7719c5d00c79b, type: 3}
   actionEffectVolume: 0.5
 --- !u!70 &2119850918
 CapsuleCollider2D:

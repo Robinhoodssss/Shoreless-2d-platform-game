@@ -26,6 +26,7 @@ public sealed class ShorelessPlayer : MonoBehaviour
     [SerializeField] AudioClip jumpSound;
     [SerializeField] AudioClip gemPickupSound;
     [SerializeField] AudioClip checkpointSound;
+    [SerializeField] AudioClip leverPullSound;
     [SerializeField, Range(0f, 1f)] float actionEffectVolume = .5f;
 
     ShorelessPlayerAppearance appearance;
@@ -138,6 +139,8 @@ public sealed class ShorelessPlayer : MonoBehaviour
 
     internal void PlayGemPickupSound() => PlayActionSound(gemPickupSound, actionEffectVolume);
 
+    internal void PlayLeverPullSound() => PlayActionSound(leverPullSound, actionEffectVolume);
+
     public void PlayCheckpointFeedback()
     {
         appearance.PlayCheckpointFlash();
@@ -175,3 +178,7 @@ public sealed class ShorelessPlayer : MonoBehaviour
         art.transform.localScale = artScale;
     }
 }
+
+// ============================================================
+// 作者：张家赫、程子漠
+// ============================================================

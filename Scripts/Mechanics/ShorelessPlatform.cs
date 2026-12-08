@@ -171,3 +171,7 @@ public sealed class ShorelessPlatform : MonoBehaviour
         crumbleRenderer.enabled = false;
     }
 }
+
+// ============================================================
+// 作者：张家赫、程子漠
+// ============================================================

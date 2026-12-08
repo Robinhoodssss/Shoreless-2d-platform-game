@@ -213,22 +213,65 @@ public sealed class ShorelessGame : MonoBehaviour
 
     void DrawDialogueLine(string line)
     {
+        const string switchKeyPrompt = "Press F ";
+        float scale = Screen.height / 1080f;
         dialogueStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
-        dialogueStyle.fontSize = Mathf.Max(14, Mathf.RoundToInt(Screen.height * .024f));
-        dialogueStyle.normal.textColor = new Color(.9f, .96f, .94f);
-        float padding = Mathf.Max(10f, Screen.height * .016f);
-        var content = new GUIContent(line);
-        float width = Mathf.Min(Screen.width - 16f, dialogueStyle.CalcSize(content).x + padding * 2f);
-        float height = dialogueStyle.CalcHeight(content, width - padding * 2f) + padding;
+        dialogueStyle.fontSize = Mathf.Max(14, Mathf.RoundToInt(26f * scale));
+        dialogueStyle.normal.textColor = new Color32(232, 246, 255, 255);
+
+        bool showSwitchKey = dialogueFrames && line.StartsWith(switchKeyPrompt, System.StringComparison.Ordinal);
+        var press = new GUIContent("Press");
+        var content = new GUIContent(showSwitchKey ? line.Substring(switchKeyPrompt.Length) : line);
+        float pressWidth = dialogueStyle.CalcSize(press).x;
+        float keyWidth = 35f * scale;
+        float keyHeight = 32f * scale;
+        float gap = 6f * scale;
+        float prefixWidth = showSwitchKey ? pressWidth + keyWidth + gap * 2f : 0f;
+        float padding = Mathf.Max(10f, 16f * scale);
+        float maxTextWidth = Mathf.Max(1f, Screen.width - 16f - padding * 2f - prefixWidth);
+        float textWidth = Mathf.Min(dialogueStyle.CalcSize(content).x, maxTextWidth);
+        float textHeight = Mathf.Max(dialogueStyle.CalcHeight(content, textWidth), showSwitchKey ? keyHeight : 0f);
+        float width = textWidth + prefixWidth + padding * 2f;
+        float height = textHeight + 27f * scale;
+
         Vector3 anchor = view.WorldToScreenPoint(new Vector3(player.transform.position.x, player.FeetY + 2.1f));
         float x = Mathf.Clamp(anchor.x - width * .5f, 8f, Screen.width - width - 8f);
         float y = Mathf.Clamp(Screen.height - anchor.y - height, 8f, Screen.height - height - 8f);
         Rect box = new Rect(x, y, width, height);
+        float border = Mathf.Max(1f, scale);
+        Rect fill = new Rect(x + border, y + border, width - border * 2f, height - border * 2f);
         GUI.DrawTexture(box, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f,
-            new Color(.64f, .79f, .74f), 0f, 5f);
-        GUI.DrawTexture(new Rect(x + 1f, y + 1f, width - 2f, height - 2f),
-            Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(.03f, .09f, .11f), 0f, 4f);
-        GUI.Label(new Rect(x + padding, y, width - padding * 2f, height), content, dialogueStyle);
+            new Color32(222, 217, 185, 255), 0f, 0f);
+        if (dialogueFrames)
+        {
+            // 沿用对话图集最后一帧的底色和波纹。
+            DrawDialogueDetail(fill, new Rect(538f, 1716f, 4f, 4f));
+            var wave = new Rect(x + padding, box.yMax - 17f * scale, width - padding * 2f, 11f * scale);
+            DrawDialogueDetail(wave, new Rect(28f, 1753f, 304f, 11f));
+        }
+        else
+        {
+            GUI.DrawTexture(fill, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f,
+                new Color32(18, 39, 43, 255), 0f, 0f);
+        }
+
+        float textX = x + padding;
+        float textY = y + 8f * scale;
+        if (showSwitchKey)
+        {
+            GUI.Label(new Rect(textX, textY, pressWidth, textHeight), press, dialogueStyle);
+            var key = new Rect(textX + pressWidth + gap, textY + (textHeight - keyHeight) * .5f, keyWidth, keyHeight);
+            DrawDialogueDetail(key, new Rect(928f, 1722f, 35f, 32f));
+        }
+        GUI.Label(new Rect(textX + prefixWidth, textY, textWidth, textHeight), content, dialogueStyle);
+    }
+
+    void DrawDialogueDetail(Rect destination, Rect pixels)
+    {
+        float width = dialogueFrames.width;
+        float height = dialogueFrames.height;
+        var uv = new Rect(pixels.x / width, 1f - pixels.yMax / height, pixels.width / width, pixels.height / height);
+        GUI.DrawTextureWithTexCoords(destination, dialogueFrames, uv);
     }
 
     void DrawEnding()
@@ -511,3 +554,7 @@ public sealed class ShorelessGame : MonoBehaviour
             lift.ResetToStart();
     }
 }
+
+// ============================================================
+// 作者：张家赫、程子漠
+// ============================================================

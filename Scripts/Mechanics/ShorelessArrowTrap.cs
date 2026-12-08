@@ -87,3 +87,7 @@ public sealed class ShorelessArrowTrap : MonoBehaviour
         if (travelled >= range) arrow.gameObject.SetActive(false);
     }
 }
+
+// ============================================================
+// 作者：许思齐
+// ============================================================

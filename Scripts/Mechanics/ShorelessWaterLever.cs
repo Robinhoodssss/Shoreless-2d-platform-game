@@ -44,6 +44,11 @@ public sealed class ShorelessWaterLever : MonoBehaviour
 
         pulled = true;
         map.SetTile(cell, activeTile);
+        game.player.PlayLeverPullSound();
         return true;
     }
 }
+
+// ============================================================
+// 作者：张家赫、程子漠
+// ============================================================
