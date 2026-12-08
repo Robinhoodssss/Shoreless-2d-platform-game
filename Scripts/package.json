@@ -1,0 +1,10 @@
+{
+  "name": "com.shoreless.scripts",
+  "version": "1.0.0",
+  "displayName": "Shoreless Scripts",
+  "unity": "2022.3",
+  "dependencies": {
+    "com.unity.render-pipelines.universal": "14.0.12",
+    "com.unity.ugui": "1.0.0"
+  }
+}

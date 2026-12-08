@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Title page/00_Title.unity
+    guid: 3a75591d6b6dfea4c97e8b9e86919de8
+  - enabled: 1
     path: Assets/Shoreless/01_Shoreless.unity
     guid: f83368799b1a6f74ba4874219f402865
   - enabled: 1

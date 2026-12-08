@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SHORELESS · 地图工作台</title>
+  <style>/* WORKBENCH_CSS */</style>
+</head>
+<body>
+  <section id="launchHelp" class="launch-help" aria-labelledby="launchTitle">
+    <h1 id="launchTitle">SHORELESS 地图工作台</h1>
+    <p>请在 Chrome 或 Edge 里打开。文件预览可能会停用地图编辑所需的脚本和样式。</p>
+    <p>将 HTML 保存到电脑，或者先解压工作台 ZIP。然后把 HTML 拖进浏览器窗口即可离线编辑。</p>
+  </section>
+  <header id="workbenchHeader" class="masthead" hidden>
+    <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 2 21 14 21 25 13 25 13 14Z M8 27H26 M12 30H22 M16 33H18"/><path d="M16 19h2v6h-2z" class="cutout"/></svg><div><h1>SHORELESS</h1><p>地图工作台</p></div></div>
+    <div class="header-actions"><span id="draftStatus" class="draft-status" aria-live="polite">正在载入地图</span><button id="import" type="button">导入改动</button><input type="file" id="file" accept=".json,application/json" hidden><button id="export" class="primary" type="button">导出改动 <span aria-hidden="true">↗</span></button></div>
+  </header>
+  <main id="workbenchLayout" class="layout" hidden>
+    <nav class="navigation" aria-label="区域导航">
+      <h2>地图区域</h2><div id="sections" class="sections"></div>
+      <div class="nav-bottom"><h2>地图总览</h2><canvas id="overview" aria-label="缩略地图，点击定位"></canvas><p id="mapinfo"></p></div>
+    </nav>
+    <section class="workspace" aria-label="地图编辑画布">
+      <div class="mapbar"><div class="heading"><h2 id="mapTitle"></h2><span id="mapSubtitle"></span></div><div class="modes" id="modes" aria-label="地图形态"></div><div class="map-actions"><button id="undo" type="button" title="撤销 Ctrl+Z" aria-label="撤销">↶</button><button id="redo" type="button" title="重做 Ctrl+Shift+Z" aria-label="重做">↷</button><button id="seam" type="button" hidden title="同时查看上涨区和塔中段的左侧管道">看接缝</button><button id="fit" type="button" title="查看完整地图">适应窗口</button></div></div>
+      <div class="canvas-wrap"><canvas id="map" tabindex="0" aria-label="地图画布，滚轮缩放，按住空格或鼠标中键拖动画布"></canvas><div id="instruction" class="canvas-tip"></div><button id="cancelRoute" hidden type="button" class="cancel-route">取消路线</button><div class="zoom" aria-label="缩放"><button id="zoomOut" title="缩小" aria-label="缩小">−</button><output id="zoomLevel"></output><button id="zoomIn" title="放大" aria-label="放大">+</button></div></div>
+      <footer class="map-footer"><span id="coordinate">格子 X —　Y —</span><span id="mapStatus" aria-live="polite"></span></footer>
+    </section>
+    <aside class="inspector" aria-label="编辑侧栏">
+      <section><h2>编辑工具</h2><div id="tools" class="tool-grid"></div></section>
+      <section id="materials"><h2>方块材质</h2><div id="palette" class="palette"></div><p id="brushInfo" class="muted"></p><label id="scopeLabel" class="field" hidden>编辑范围<select id="paintScope"><option value="both">现实和幻觉</option><option value="current">仅当前形态</option></select></label></section>
+      <section id="decorations" hidden><h2>装饰物</h2><div id="decorFilters" class="decor-filters"><input id="decorSearch" type="search" aria-label="搜索装饰瓦片" placeholder="搜索名称或素材路径"><select id="decorCategory" aria-label="瓦片类别"><option value="all">全部瓦片</option><option value="props">道具与家具</option><option value="walls">墙饰与建筑</option><option value="terrain">地面与平台</option><option value="other">机关、水与背景</option></select></div><div id="decorPalette" class="palette decor-palette"></div><p id="decorInfo" class="muted"></p></section>
+      <section id="properties" hidden><h2 id="propertiesTitle"></h2><div id="propertyFields"></div></section>
+      <section class="view-panel"><h2>显示</h2><div class="checks"><label><input id="grid" type="checkbox" checked> 网格</label><label><input id="routes" type="checkbox" checked> 路线</label><label><input id="context" type="checkbox" checked> 装饰</label><label id="ghostLabel"><input id="ghost" type="checkbox"> 另一形态</label></div></section>
+      <section class="handoff"><div><h2>交接</h2><button id="review" type="button" class="text-button">查看改动</button></div><p id="counts" class="muted"></p><label class="field">地图备注<textarea id="notes" rows="2" maxlength="3000" placeholder="写下改动意图或要我核对的位置"></textarea></label></section>
+    </aside>
+  </main>
+  <dialog id="summary"><div class="dialog-heading"><h2>改动清单</h2><form method="dialog"><button aria-label="关闭">关闭</button></form></div><div id="summaryContent"></div></dialog>
+  <script id="baseline" type="application/json">/* WORKBENCH_DATA */</script>
+  <script>/* WORKBENCH_JS */</script>
+</body>
+</html>
