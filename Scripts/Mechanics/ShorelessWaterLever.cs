@@ -1,6 +1,6 @@
 // 【机制脚本】ShorelessWaterLever —— 水位拉杆
 // 给玩家的一个“暂停键”：在水快淹上来时把水冻住，换取通行时间。
-
+// Authors：Zhang Jiahe,Cheng Zimo
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -49,6 +49,4 @@ public sealed class ShorelessWaterLever : MonoBehaviour
     }
 }
 
-// ============================================================
-// 作者：张家赫、程子漠
-// ============================================================
+

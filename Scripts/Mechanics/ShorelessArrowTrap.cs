@@ -1,6 +1,6 @@
 // 【机制脚本】ShorelessArrowTrap —— 箭陷阱
-// 一个三状态的小机器：冷却 → 蓄力 → 发射。
-
+// 一个三状态的小机器：冷却  蓄力  发射
+// Author:Xu Siqi
 using UnityEngine;
 
 public sealed class ShorelessArrowTrap : MonoBehaviour
@@ -88,6 +88,3 @@ public sealed class ShorelessArrowTrap : MonoBehaviour
     }
 }
 
-// ============================================================
-// 作者：许思齐
-// ============================================================

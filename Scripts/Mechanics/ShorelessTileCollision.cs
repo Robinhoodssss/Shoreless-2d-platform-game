@@ -1,6 +1,6 @@
 // 【机制脚本/支撑】ShorelessTileCollision —— 瓦片碰撞体生成
 // 把 Tilemap 里的图块“翻译”成尽量少的碰撞体，既有正确碰撞又省性能。
-
+// Author:Xu Siqi
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -36,6 +36,4 @@ public sealed class ShorelessTileCollision : MonoBehaviour
     }
 }
 
-// ============================================================
-// 作者：许思齐
-// ============================================================
+

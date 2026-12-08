@@ -1,7 +1,7 @@
 // 【机制脚本】ShorelessPlayer —— 玩家移动与跳跃
-// 把键盘输入翻译成“手感”：加速、减速、跳跃高度、滞空缓冲都在这里。
-// 注意它不直接改位置，只改刚体速度，靠物理系统去推。
-
+// 把键盘输入翻译成“手感”：加速、减速、跳跃高度、滞空缓冲
+// 注意它不直接改位置，只改刚体速度，靠物理系统去改手感。
+// Authors:Zhang Jiahe,Cheng Zimo
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -9,7 +9,7 @@ public sealed class ShorelessPlayer : MonoBehaviour
 {
     // 手感参数面板：水平速度、加速度、减速度、跳跃高度、短跳比例、
     // 下落加速倍率、最大下落速度、土狼时间、跳跃缓冲、地面图层。
-    // 老师如果问“手感怎么调”，看这一块就够了。
+    // 简单来说就是关系到手感的参数
     [SerializeField] float speed = 9f;
     [SerializeField] float acceleration = 78f;
     [SerializeField] float deceleration = 100f;
@@ -179,6 +179,3 @@ public sealed class ShorelessPlayer : MonoBehaviour
     }
 }
 
-// ============================================================
-// 作者：张家赫、程子漠
-// ============================================================

@@ -1,6 +1,6 @@
 // 【机制脚本】ShorelessSwingAxe —— 摆斧
-// 全项目最简单的危险物：正弦摆动的斧头，碰到就死。适合当讲解危险物的最小例子。
-
+// 全项目最简单的危险物：正弦摆动的斧头，碰到就死
+// Author：Xu Siqi
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -32,6 +32,3 @@ public sealed class ShorelessSwingAxe : MonoBehaviour
     }
 }
 
-// ============================================================
-// 作者：许思齐
-// ============================================================

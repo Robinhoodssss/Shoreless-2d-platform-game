@@ -1,6 +1,6 @@
 // 【机制脚本】ShorelessTrigger —— 通用触发器
 // 场景里的“事件贴纸”：挂上它、选一个 Action，玩家踩进来就会通知 Game。
-
+// Author:Xu Siqi
 using UnityEngine;
 
 public sealed class ShorelessTrigger : MonoBehaviour
@@ -19,6 +19,3 @@ public sealed class ShorelessTrigger : MonoBehaviour
     }
 }
 
-// ============================================================
-// 作者：许思齐
-// ============================================================

@@ -1,7 +1,7 @@
 // 【机制脚本】ShorelessPlatform —— 一个脚本管三种平台
 // 看它挂了哪个字段就知道是哪种：挂 water 是浮动木筏，挂 destination 是升降平台，
 // 挂 crumbleBurst 是“站久了会塌”的木板。
-
+// Authors:Zhang Jiahe,Cheng Zimo
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -39,7 +39,7 @@ public sealed class ShorelessPlatform : MonoBehaviour
     public Vector2 Velocity { get; private set; }
 
     // 初始化：记下出生位置；木筏还要算出“自身底部到原点”的距离，
-    // 这样贴水面时才知道该抬多高。
+    // 这样贴水面时才知道该升到多高。
     void Awake()
     {
         body = GetComponent<Rigidbody2D>();
@@ -171,7 +171,3 @@ public sealed class ShorelessPlatform : MonoBehaviour
         crumbleRenderer.enabled = false;
     }
 }
-
-// ============================================================
-// 作者：张家赫、程子漠
-// ============================================================

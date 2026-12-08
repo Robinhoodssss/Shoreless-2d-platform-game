@@ -1,6 +1,6 @@
 // 【机制脚本】ShorelessGem —— 宝石拾取物
-// 很薄的一层：只负责“被碰到”，计数和动画都交给计数器。
-
+// 很短的一份代码 只判断是否被触发 计数和动画都在计数器
+// Author:Xu Siqi
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -19,7 +19,7 @@ public sealed class ShorelessGem : MonoBehaviour
         cell = tile;
     }
 
-    // 玩家碰到 → 把唯一坐标键交给 ShorelessGemCounter，由它负责去重、计数和动画。
+    // 玩家碰到 把唯一坐标键交给 ShorelessGemCounter，由它负责去重、计数和动画。
     void OnTriggerEnter2D(Collider2D other)
     {
         if (other.GetComponent<ShorelessPlayer>())
@@ -34,7 +34,3 @@ public sealed class ShorelessGem : MonoBehaviour
         Destroy(gameObject);
     }
 }
-
-// ============================================================
-// 作者：许思齐
-// ============================================================

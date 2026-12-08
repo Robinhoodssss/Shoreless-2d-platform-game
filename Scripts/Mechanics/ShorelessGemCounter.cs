@@ -1,6 +1,6 @@
 // 【机制脚本】ShorelessGemCounter —— 宝石计数
-// 三件事：扫描地图生成拾取物、双世界去重、把数字画出来。
-
+// 三件事：扫描地图生成拾取物、双世界去重、画数字
+// Authors:Xu Siqi,Cheng Zimo
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -150,6 +150,4 @@ public sealed class ShorelessGemCounter : MonoBehaviour
     }
 }
 
-// ============================================================
-// 作者：许思齐、程子漠
-// ============================================================
+

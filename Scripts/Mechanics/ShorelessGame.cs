@@ -1,7 +1,7 @@
 // 【机制脚本】ShorelessGame —— 关卡总控（状态机）
-// 它自己不搬砖，只负责回答三个问题：玩家现在在哪一层？走到第几个阶段？什么时候算死？
+// 玩家现在在哪一层？走到第几个阶段？什么时候死？
 // 其它脚本都靠读它的 InTower / InIllusion / Finished / Stage 决定自己要做什么。
-
+// Authors:Zhang Jiahe，Cheng Zimo
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -101,7 +101,7 @@ public sealed class ShorelessGame : MonoBehaviour
         player.Teleport(checkpoint);
     }
 
-    // 每帧只做三件事：按 F 尝试切换世界、找出玩家身边最近且可用的拉杆、
+    // 每帧三件事：按 F 尝试切换世界、找出玩家身边最近且可用的拉杆、
     // 玩家按 E 时拉动那根拉杆。其余逻辑都交给触发器或别的脚本。
     void Update()
     {
@@ -307,7 +307,7 @@ public sealed class ShorelessGame : MonoBehaviour
     // 【世界切换机制】核心就是一段位移：
     // 先算出两层之间的高度差，把玩家目标点整体平移过去；
     // 用 CanArriveAt 做一次碰撞体检，确认落点不会卡进墙里才真正切换；
-    // 切换成功后换玩家配色、播放切换音效——所以玩家看到的是“穿到另一个世界”。
+    // 切换成功后换玩家配色、播放切换音效
     public bool TrySwitchRealm()
     {
         if (!InTower || Finished || respawning) return false;
@@ -366,7 +366,7 @@ public sealed class ShorelessGame : MonoBehaviour
 
     // 【事件总入口】场景里所有触发器最后都汇到这里，按 action 分发：
     // 门=进塔换背景、洪水=开始上涨、加速洪水=提速、检查点=存档、
-    // 终点=播结局、海岸检查点=记回血点、木筏提示=弹一句提示。
+    // 终点=播结局、海岸检查点=记回血点、木筏提示=弹提示。
     public void Touch(ShorelessTrigger.Action action, Vector2 point, int section)
     {
         if (respawning || Finished) return;
@@ -554,7 +554,3 @@ public sealed class ShorelessGame : MonoBehaviour
             lift.ResetToStart();
     }
 }
-
-// ============================================================
-// 作者：张家赫、程子漠
-// ============================================================
